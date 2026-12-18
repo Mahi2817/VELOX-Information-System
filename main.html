@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX — Information Chain</title>
+  <style>
+    :root {
+      --bg-app: #f3f5f4;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8faf9;
+      --bg-sidebar: #141815;
+      --bg-sidebar-hover: #1e2520;
+      --green-primary: #16a34a;
+      --green-bright: #22c55e;
+      --green-dark: #14532d;
+      --green-soft: #dcfce7;
+      --green-border: #bbf7d0;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --text-sidebar: #d1d5db;
+      --border: #e5e7eb;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--green-bright), var(--green-primary));
+      color: #0b140e;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    .brand-name {
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 16px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .nav-section {
+      padding: 12px 10px 4px;
+    }
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      padding: 6px 10px;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-sidebar);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--bg-sidebar-hover);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: var(--green-primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+    }
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+    }
+    .user-card:hover { background: var(--bg-sidebar-hover); }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .copyright {
+      color: #6b7280;
+      font-size: 11px;
+      margin-top: 10px;
+      padding-left: 6px;
+    }
+
+    /* Main Area */
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 24px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 22px; font-weight: 700; }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--green-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #15803d; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .b-green { background: var(--green-soft); color: var(--green-dark); }
+    .b-amber { background: var(--amber-soft); color: #92400e; }
+    .b-red { background: var(--red-soft); color: #991b1b; }
+    .b-blue { background: var(--blue-soft); color: #1e40af; }
+    .b-gray { background: #f3f4f6; color: #374151; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+    .kpi-delta { font-size: 12px; color: var(--green-primary); font-weight: 600; }
+    .kpi-delta.neg { color: var(--red); }
+
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stage-tile {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .stage-tile:hover {
+      border-color: var(--green-primary);
+      transform: translateY(-1px);
+    }
+    .stage-num { font-size: 20px; font-weight: 800; }
+    .stage-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .stage-hint { font-size: 11.5px; color: var(--text-muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    /* Forms & Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--green-soft);
+      border-color: var(--green-primary);
+      color: var(--green-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: #374151; }
+    .field input, .field select, .field textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--green-primary);
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      display: none;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-top">
+            <div class="brand-mark">A</div>
+            <div class="brand-name">APEX</div>
+          </div>
+          <div class="brand-sub">Information chain</div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-group-label">Overview</div>
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-group-label">Marketing</div>
+          <button class="nav-item" data-view="plan">Plan</button>
+          <button class="nav-item" data-view="create">Create</button>
+          <button class="nav-item" data-view="track">Track</button>
+          <button class="nav-item" data-view="document">Document</button>
+          <button class="nav-item" data-view="analytics">Analytics</button>
+          <button class="nav-item" data-view="performance">Performance</button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-group-label">Relationship</div>
+          <button class="nav-item" data-view="crm">CRM</button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-group-label">Operations</div>
+          <button class="nav-item" data-view="operations">Operations</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card" onclick="navigate('settings')">
+          <div class="avatar" id="sidebarAvatar">AA</div>
+          <div>
+            <div style="color:#fff;font-weight:600;" id="sidebarName">Abel A.</div>
+            <div style="color:#9ca3af;font-size:11px;">Marketer · Settings</div>
+          </div>
+        </div>
+        <div class="copyright">©2026 Apex Solutions</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="globalSearch" type="text" placeholder="Search activities, leads, vehicles..." />
+        </div>
+        <div class="topbar-actions">
+          <span class="pill-badge">EN</span>
+          <button class="btn btn-primary" onclick="navigate('create')">+ New marketing activity</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Good morning, Abel</h1>
+              <p class="page-subtitle">Tuesday, 18 November 2026 · 4 things need your attention</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Active Campaigns</div>
+              <div class="kpi-value">12</div>
+              <div class="kpi-delta">+3 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Inquiries This Month</div>
+              <div class="kpi-value">38</div>
+              <div class="kpi-delta">+9 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Open Leads</div>
+              <div class="kpi-value">21</div>
+              <div class="kpi-delta neg">-2 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Cost Per Lead</div>
+              <div class="kpi-value">ETB 3,240</div>
+              <div class="kpi-delta">-8% vs last month</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-title">Marketing pipeline</div>
+            <div class="card-sub">Click a stage to open it</div>
+            <div class="pipeline-row">
+              <div class="stage-tile" onclick="navigate('plan')">
+                <div class="stage-num">4</div>
+                <div class="stage-name">Brief</div>
+                <div class="stage-hint">Awaiting approval</div>
+              </div>
+              <div class="stage-tile" onclick="navigate('plan')">
+                <div class="stage-num">5</div>
+                <div class="stage-name">Planned</div>
+                <div class="stage-hint">Scheduled</div>
+              </div>
+              <div class="stage-tile" onclick="navigate('track')">
+                <div class="stage-num">12</div>
+                <div class="stage-name">Running</div>
+                <div class="stage-hint">Live now</div>
+              </div>
+              <div class="stage-tile" onclick="navigate('track')">
+                <div class="stage-num">6</div>
+                <div class="stage-name">Review</div>
+                <div class="stage-hint">Waiting on data</div>
+              </div>
+              <div class="stage-tile" onclick="navigate('track')">
+                <div class="stage-num">3</div>
+                <div class="stage-name">Delayed</div>
+                <div class="stage-hint">Needs action</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Recent Customer Connect inquiries</div>
+              <div class="card-sub">From the website form · 12 this week</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Reference</th>
+                    <th>Vehicle</th>
+                    <th>Channel</th>
+                    <th>Received</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Abel Girma</strong></td>
+                    <td>VC-2WBCJ6</td>
+                    <td>Foton FSR</td>
+                    <td>Website</td>
+                    <td>18 Nov, 09:12</td>
+                    <td>—</td>
+                    <td><span class="badge b-green">New</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sara Tesfaye</strong></td>
+                    <td>VC-8KD12M</td>
+                    <td>Foton Tunland</td>
+                    <td>Website</td>
+                    <td>18 Nov, 08:35</td>
+                    <td>—</td>
+                    <td><span class="badge b-green">New</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Workneh Aleme</strong></td>
+                    <td>VC-4P7ZR9</td>
+                    <td>Foton Tipper</td>
+                    <td>Call</td>
+                    <td>17 Nov, 16:20</td>
+                    <td>Yodit M.</td>
+                    <td><span class="badge b-blue">In progress</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mengistu Bulti</strong></td>
+                    <td>VC-9LT3NE</td>
+                    <td>Foton Truck</td>
+                    <td>Showroom</td>
+                    <td>17 Nov, 11:04</td>
+                    <td>Abel A.</td>
+                    <td><span class="badge b-blue">In progress</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Follow-ups due · 3 today</div>
+              <div class="card-sub">Prioritized outreach queue</div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+                <li style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-subtle);border-radius:8px;">
+                  <div><strong>Kebede Worku</strong><div style="font-size:12px;color:var(--text-muted);">Finance quote today</div></div>
+                  <span class="badge b-amber">Today</span>
+                </li>
+                <li style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-subtle);border-radius:8px;">
+                  <div><strong>Yonas Kifle</strong><div style="font-size:12px;color:var(--text-muted);">Overdue 16 Nov</div></div>
+                  <span class="badge b-red">Overdue</span>
+                </li>
+                <li style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-subtle);border-radius:8px;">
+                  <div><strong>Selam Bekele</strong><div style="font-size:12px;color:var(--text-muted);">Price list · 19 Nov</div></div>
+                  <span class="badge b-gray">Upcoming</span>
+                </li>
+              </ul>
+
+              <div class="card-title">Apex AI</div>
+              <div class="card-sub">Hello Abel. Here is what changed since Monday.</div>
+              <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;">
+                <strong>Tipper fleet day – Adama</strong>
+                <p style="color:var(--text-muted);margin-top:4px;">31 leads from 2 days on site · ETB 3,065 cost per lead (-22% vs average) · 9 customers booked a test drive.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PLAN & BRIEFS -->
+        <section id="view-plan" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Plan</h1>
+              <p class="page-subtitle">What is scheduled, and what is still a brief.</p>
+            </div>
+            <button class="btn btn-primary" onclick="navigate('create')">+ New activity</button>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchSubTab('plan', 'calendar', this)">Calendar (Nov 2026)</button>
+            <button class="tab-btn" onclick="switchSubTab('plan', 'briefs', this)">Activity briefs (11)</button>
+          </div>
+
+          <div id="plan-calendar" class="card">
+            <div class="card-title">November 2026 Schedule</div>
+            <div class="card-sub">Key campaigns, launches, and events</div>
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Activity</th><th>Channel / Location</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>09–29 Nov</td><td><strong>Foton FSR launch</strong></td><td>Bole / Digital</td><td><span class="badge b-green">Running</span></td></tr>
+                <tr><td>14–15 Nov</td><td><strong>Tipper fleet day</strong></td><td>Adama</td><td><span class="badge b-blue">In progress</span></td></tr>
+                <tr><td>21–23 Nov</td><td><strong>Addis construction expo</strong></td><td>Addis Ababa</td><td><span class="badge b-green">Scheduled</span></td></tr>
+                <tr><td>20–26 Nov</td><td><strong>EV demo drive week</strong></td><td>Showrooms</td><td><span class="badge b-amber">Awaiting budget</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="plan-briefs" class="card" style="display:none;">
+            <div class="card-title">Activity briefs</div>
+            <div class="card-sub">11 records sorted by due date · 3 awaiting approval</div>
+            <table>
+              <thead>
+                <tr><th>Brief</th><th>Activity</th><th>Owner</th><th>Due</th><th>Budget</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="briefsTableBody">
+                <tr>
+                  <td><strong>FSR launch – November</strong></td>
+                  <td>Digital campaign</td>
+                  <td>Abel A.</td>
+                  <td>20 Nov</td>
+                  <td>ETB 180,000</td>
+                  <td><span class="badge b-amber" id="briefStatus1">In review</span></td>
+                  <td><button class="btn btn-secondary" onclick="approveBrief('briefStatus1', 'FSR launch – November')">Approve</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Construction expo stand</strong></td>
+                  <td>Event</td>
+                  <td>Abel A.</td>
+                  <td>19 Nov</td>
+                  <td>ETB 210,000</td>
+                  <td><span class="badge b-amber" id="briefStatus2">In review</span></td>
+                  <td><button class="btn btn-secondary" onclick="approveBrief('briefStatus2', 'Construction expo stand')">Approve</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Financing 36-month sheet</strong></td>
+                  <td>Campaign</td>
+                  <td>Hanna Lemma</td>
+                  <td>24 Nov</td>
+                  <td>ETB 160,000</td>
+                  <td><span class="badge b-green">Approved</span></td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. CREATE -->
+        <section id="view-create" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Create</h1>
+              <p class="page-subtitle">Pick a template, fill the details once. The preview updates as you type.</p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Activity details</div>
+              <div class="card-sub">Configure template, channels, and budget</div>
+
+              <div class="field">
+                <label>Activity name</label>
+                <input id="actName" type="text" value="Foton Tunland launch – Bole" oninput="updatePreview()" />
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label>Template / Type</label>
+                  <select id="actType" onchange="updatePreview()">
+                    <option>Product launch post</option>
+                    <option>Roadshow flyer</option>
+                    <option>Radio script</option>
+                    <option>Financing offer</option>
+                    <option>Showroom banner</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Budget (ETB)</label>
+                  <input id="actBudget" type="number" value="120000" oninput="updatePreview()" />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label>Start date</label>
+                  <input id="actStart" type="date" value="2026-12-01" oninput="updatePreview()" />
+                </div>
+                <div class="field">
+                  <label>End date</label>
+                  <input id="actEnd" type="date" value="2026-12-20" oninput="updatePreview()" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Owner</label>
+                <input id="actOwner" type="text" value="Abel A." oninput="updatePreview()" />
+              </div>
+
+              <div class="field">
+                <label>Message</label>
+                <textarea id="actMsg" rows="3" oninput="updatePreview()">Available now at Bole and Adama showrooms. Financing from 36 months.</textarea>
+              </div>
+
+              <button class="btn btn-primary" onclick="publishActivity()">✓ Save & publish activity</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Live Preview</div>
+              <div class="card-sub">Updates automatically as you edit fields</div>
+              <div style="background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:18px;border-radius:12px;margin-bottom:14px;">
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;opacity:0.85;" id="prevType">Product launch post</div>
+                <div style="font-size:19px;font-weight:800;margin-top:4px;" id="prevTitle">Foton Tunland launch – Bole</div>
+                <p style="font-size:13px;margin-top:8px;opacity:0.95;" id="prevMsg">Available now at Bole and Adama showrooms. Financing from 36 months.</p>
+              </div>
+              <div style="font-size:13px;display:grid;gap:6px;">
+                <div><strong>Budget:</strong> <span id="prevBudget">ETB 120,000</span></div>
+                <div><strong>Schedule:</strong> <span id="prevDates">2026-12-01 to 2026-12-20</span></div>
+                <div><strong>Owner:</strong> <span id="prevOwner">Abel A.</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TRACK -->
+        <section id="view-track" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Track</h1>
+              <p class="page-subtitle">Every activity, its status, and what it produced.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showToast('Exported 24 activity records to CSV.')">Export CSV</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Running Now</div>
+              <div class="kpi-value">12</div>
+              <div class="kpi-delta">+4 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Leads Produced</div>
+              <div class="kpi-value">186</div>
+              <div class="kpi-delta">+31 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Spend To Date</div>
+              <div class="kpi-value">ETB 2.1M</div>
+              <div class="kpi-delta">+12% vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Delayed</div>
+              <div class="kpi-value">3</div>
+              <div class="kpi-delta">-1 vs last month</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">All activities</div>
+            <div class="card-sub">24 records sorted by start date</div>
+            <table id="trackTable">
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Type</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Runs</th>
+                  <th>Leads</th>
+                  <th>Budget</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Foton FSR launch - Bole</strong></td>
+                  <td>Digital campaign</td>
+                  <td>Abel A.</td>
+                  <td><span class="badge b-blue">In progress</span></td>
+                  <td>09–29 Nov</td>
+                  <td>42</td>
+                  <td>ETB 180,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Tipper fleet day - Adama</strong></td>
+                  <td>Event</td>
+                  <td>Yodit M.</td>
+                  <td><span class="badge b-blue">In progress</span></td>
+                  <td>14–15 Nov</td>
+                  <td>31</td>
+                  <td>ETB 95,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Tunland double-cab promo</strong></td>
+                  <td>Promotion</td>
+                  <td>Hanna Lemma</td>
+                  <td><span class="badge b-red">Delayed</span></td>
+                  <td>03–24 Nov</td>
+                  <td>12</td>
+                  <td>ETB 120,000</td>
+                </tr>
+                <tr>
+                  <td><strong>EV demo drive week</strong></td>
+                  <td>Event</td>
+                  <td>Mulugeta D.</td>
+                  <td><span class="badge b-blue">In progress</span></td>
+                  <td>20–26 Nov</td>
+                  <td>26</td>
+                  <td>ETB 140,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Truck financing 36-month</strong></td>
+                  <td>Campaign</td>
+                  <td>Abel A.</td>
+                  <td><span class="badge b-blue">In progress</span></td>
+                  <td>26 Oct–30 Nov</td>
+                  <td>38</td>
+                  <td>ETB 160,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Addis construction expo</strong></td>
+                  <td>Event</td>
+                  <td>Abel A.</td>
+                  <td><span class="badge b-blue">In progress</span></td>
+                  <td>21–23 Nov</td>
+                  <td>33</td>
+                  <td>ETB 210,000</td>
+                </tr>
+                <tr>
+                  <td><strong>Adama showroom relaunch</strong></td>
+                  <td>Event</td>
+                  <td>Hanna Lemma</td>
+                  <td><span class="badge b-green">Completed</span></td>
+                  <td>26–27 Sep</td>
+                  <td>44</td>
+                  <td>ETB 145,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. DOCUMENT -->
+        <section id="view-document" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Document</h1>
+              <p class="page-subtitle">Creatives, briefs, approvals and reports — one library.</p>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Upload modal ready: key-visual-v3.png, run-sheet.pdf added to Creatives.')">↑ Upload</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Library Files</div>
+            <div class="card-sub">3 activities have no approved creative on file</div>
+            <table>
+              <thead>
+                <tr><th>File</th><th>Collection</th><th>Size</th><th>Date</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>FSR launch key visual</strong></td><td><span class="badge b-green">Creative</span></td><td>2.4 MB</td><td>12 Nov</td></tr>
+                <tr><td><strong>Tipper fleet day run-sheet</strong></td><td><span class="badge b-blue">Brief</span></td><td>180 KB</td><td>10 Nov</td></tr>
+                <tr><td><strong>Tunland promo approval</strong></td><td><span class="badge b-gray">Approval</span></td><td>96 KB</td><td>08 Nov</td></tr>
+                <tr><td><strong>October marketing report</strong></td><td><span class="badge b-amber">Report</span></td><td>1.1 MB</td><td>02 Nov</td></tr>
+                <tr><td><strong>EV demo booth layout</strong></td><td><span class="badge b-green">Creative</span></td><td>3.8 MB</td><td>14 Nov</td></tr>
+                <tr><td><strong>Showroom photo set</strong></td><td><span class="badge b-green">Creative</span></td><td>8.2 MB</td><td>29 Sep</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. ANALYTICS -->
+        <section id="view-analytics" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Analytics</h1>
+              <p class="page-subtitle">What the activities cost, and what they brought back.</p>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('APEX-Marketing-Report-Nov-2026.pdf generated.')">Export as PDF</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Total Spend</div>
+              <div class="kpi-value">ETB 2,148,000</div>
+              <div class="kpi-delta">+12% vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Leads Produced</div>
+              <div class="kpi-value">186</div>
+              <div class="kpi-delta">+31 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Cost Per Lead</div>
+              <div class="kpi-value">ETB 3,240</div>
+              <div class="kpi-delta">-8% vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Deals Won</div>
+              <div class="kpi-value">18</div>
+              <div class="kpi-delta">+5 vs last month</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Leads by channel</div>
+              <div class="card-sub">Nov 2026 breakdown</div>
+              <div style="display:grid;gap:12px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Facebook</span><strong>62</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>WhatsApp</span><strong>41</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:66%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Showroom</span><strong>38</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:61%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Radio</span><strong>24</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:39%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Print</span><strong>12</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:19%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Referral</span><strong>9</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:15%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Vehicle interest vs stock</div>
+              <div class="card-sub">Demand vs yard availability</div>
+              <table>
+                <thead>
+                  <tr><th>Vehicle</th><th>Leads</th><th>In Yard</th><th>Reserved</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Foton Truck</strong></td><td>74</td><td>86</td><td>21</td></tr>
+                  <tr><td><strong>Foton FSR</strong></td><td>48</td><td>22</td><td>14</td></tr>
+                  <tr><td><strong>Foton Tipper</strong></td><td>39</td><td>31</td><td>9</td></tr>
+                  <tr><td><strong>Foton Tunland</strong></td><td>22</td><td>9</td><td>6</td></tr>
+                  <tr><td><strong>Foton EV</strong></td><td>15</td><td>4</td><td>3</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. PERFORMANCE -->
+        <section id="view-performance" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · Performance</h1>
+              <p class="page-subtitle">Level 4 Deal Driver · 2,480 XP (520 XP to Level 5 Senior Campaign Lead)</p>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Reward claimed: 500 ETB airtime & 1,500 ETB Cash Prize added to 091 123 4567.')">Claim 2 rewards</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Points in Bank</div>
+              <div class="kpi-value">8,940</div>
+              <div class="kpi-delta">Season 4 ends 30 Nov</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Current Streak</div>
+              <div class="kpi-value">12 days</div>
+              <div class="kpi-delta">Best streak: 21 days</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Badges Earned</div>
+              <div class="kpi-value">7 of 12</div>
+              <div class="kpi-delta">3 left this season</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Leaderboard</div>
+              <div class="kpi-value">2nd of 7</div>
+              <div class="kpi-delta">November standings</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Conversion rates vs team average</div>
+            <div class="card-sub">Funnel performance</div>
+            <table>
+              <thead>
+                <tr><th>Stage</th><th>You</th><th>Team Avg</th><th>Delta</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Inquiry → Qualified</strong></td><td>92%</td><td>84%</td><td><span class="badge b-green">+8 pts</span></td></tr>
+                <tr><td><strong>Qualified → Demo</strong></td><td>46%</td><td>38%</td><td><span class="badge b-green">+8 pts</span></td></tr>
+                <tr><td><strong>Demo → Quote</strong></td><td>71%</td><td>66%</td><td><span class="badge b-green">+5 pts</span></td></tr>
+                <tr><td><strong>Quote → Deal won</strong></td><td>24%</td><td>22%</td><td><span class="badge b-green">+2 pts</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. CRM -->
+        <section id="view-crm" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketing · CRM</h1>
+              <p class="page-subtitle">Customers, and the leads that came from Customer Connect · 482 customers</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddLeadModal()">+ Add lead & follow-up</button>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;display:none;" id="addLeadCard">
+            <div class="card-title">New lead</div>
+            <div class="card-sub">Only name and phone are required</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Customer name</label>
+                <input id="leadName" type="text" value="Abebe Nigussie" />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="leadPhone" type="text" value="+251 911 500 001" />
+              </div>
+              <div class="field">
+                <label>City</label>
+                <input id="leadCity" type="text" value="Addis Ababa" />
+              </div>
+              <div class="field">
+                <label>Vehicle interest</label>
+                <input id="leadVehicle" type="text" value="Foton FSR" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-primary" onclick="saveLead()">✓ Save lead</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('addLeadCard').style.display='none'">Cancel</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Customer DB</div>
+            <div class="card-sub">Page 1 of 61</div>
+            <table id="crmTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Vehicle</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Kebede Worku</strong></td><td>+251 911 452 330</td><td>Addis Ababa</td><td>Foton Truck</td><td>APEX Connect</td><td><span class="badge b-green">Customer</span></td><td>ETB 3.8M</td></tr>
+                <tr><td><strong>Al-Amoud Contracting</strong></td><td>+251 911 220 774</td><td>Adama</td><td>Foton Tipper</td><td>Referral</td><td><span class="badge b-green">Customer</span></td><td>ETB 6.2M</td></tr>
+                <tr><td><strong>Selam Bekele</strong></td><td>+251 922 310 458</td><td>Bahir Dar</td><td>Foton Tunland</td><td>APEX Connect</td><td><span class="badge b-blue">Prospect</span></td><td>ETB 1.4M</td></tr>
+                <tr><td><strong>Tewodros Girma</strong></td><td>+251 911 806 219</td><td>Addis Ababa</td><td>Foton FSR</td><td>Showroom</td><td><span class="badge b-green">Customer</span></td><td>ETB 4.5M</td></tr>
+                <tr><td><strong>Nardos PLC</strong></td><td>+251 914 771 002</td><td>Hawassa</td><td>Foton Truck</td><td>Cold call</td><td><span class="badge b-green">Customer</span></td><td>ETB 8.8M</td></tr>
+                <tr><td><strong>Abadihun Tesfaye</strong></td><td>+251 918 205 663</td><td>Adama</td><td>Foton FSR</td><td>APEX Connect</td><td><span class="badge b-blue">Prospect</span></td><td>ETB 0.9M</td></tr>
+                <tr><td><strong>Rift Valley Cement</strong></td><td>+251 914 118 600</td><td>Addis Ababa</td><td>Foton Truck</td><td>Referral</td><td><span class="badge b-green">Customer</span></td><td>ETB 9.4M</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9. OPERATIONS -->
+        <section id="view-operations" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Operations</h1>
+              <p class="page-subtitle">Vehicles & stock, assembly line, showrooms, and movement.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Units in Yard</div>
+              <div class="kpi-value">214</div>
+              <div class="kpi-delta">+18 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">In Transit</div>
+              <div class="kpi-value">62</div>
+              <div class="kpi-delta">+24 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Reserved</div>
+              <div class="kpi-value">47</div>
+              <div class="kpi-delta">+6 vs last month</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">First-Pass Quality</div>
+              <div class="kpi-value">94%</div>
+              <div class="kpi-delta neg">-1% vs last month</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Stock by model</div>
+            <div class="card-sub">Updated 18 Nov, 07:40</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Stock Code</th>
+                  <th>Model</th>
+                  <th>Variant</th>
+                  <th>Yard</th>
+                  <th>In Yard</th>
+                  <th>Reserved</th>
+                  <th>ETA Next Batch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>FSR-2231</td><td><strong>Foton FSR</strong></td><td>4x2 cargo box 3.5 t</td><td>Bole yard</td><td>12</td><td>5</td><td>28 Nov</td></tr>
+                <tr><td>TRK-8802</td><td><strong>Foton Truck</strong></td><td>8 t flatbed</td><td>Diredawa bonded</td><td>34</td><td>19</td><td>05 Dec</td></tr>
+                <tr><td>TIP-1450</td><td><strong>Foton Tipper</strong></td><td>6 m³ steel body</td><td>Bole yard</td><td>9</td><td>6</td><td>12 Dec</td></tr>
+                <tr><td>TUN-3311</td><td><strong>Foton Tunland</strong></td><td>Double cab 4x4</td><td>Adama showroom</td><td>7</td><td>3</td><td>22 Nov</td></tr>
+                <tr><td>EVR-0024</td><td><strong>Foton EV</strong></td><td>City delivery van</td><td>Bole yard</td><td>4</td><td>3</td><td>30 Nov</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. SETTINGS -->
+        <section id="view-settings" class="view">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Settings</h1>
+              <p class="page-subtitle">Your account, the team's access, and how APEX behaves.</p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">Profile</div>
+              <div class="card-sub">Shown to your team and on reports you export</div>
+              <div class="field">
+                <label>Full name</label>
+                <input id="profName" type="text" value="Abel A." />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input id="profPhone" type="text" value="+251 911 500 001" />
+              </div>
+              <div class="field">
+                <label>Email</label>
+                <input id="profEmail" type="email" value="abel.a@apex.com" />
+              </div>
+              <button class="btn btn-primary" onclick="saveProfile()">✓ Save profile</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Change password</div>
+              <div class="card-sub">Use at least 8 characters</div>
+              <div class="field">
+                <label>Current password</label>
+                <input type="password" placeholder="••••••••" />
+              </div>
+              <div class="field">
+                <label>New password</label>
+                <input type="password" placeholder="Enter new password" />
+              </div>
+              <div class="field">
+                <label>Confirm password</label>
+                <input type="password" placeholder="Confirm new password" />
+              </div>
+              <button class="btn btn-secondary" onclick="showToast('Password updated. This device stays signed in.')">Update password</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function navigate(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.view));
+    });
+
+    function switchSubTab(prefix, tab, btnEl) {
+      document.getElementById(prefix + '-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
+      document.getElementById(prefix + '-briefs').style.display = tab === 'briefs' ? 'block' : 'none';
+      btnEl.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function approveBrief(badgeId, title) {
+      const badge = document.getElementById(badgeId);
+      badge.textContent = 'Approved';
+      badge.className = 'badge b-green';
+      showToast('Brief "' + title + '" approved and locked.');
+    }
+
+    function updatePreview() {
+      document.getElementById('prevType').textContent = document.getElementById('actType').value;
+      document.getElementById('prevTitle').textContent = document.getElementById('actName').value || 'Untitled Activity';
+      document.getElementById('prevMsg').textContent = document.getElementById('actMsg').value;
+      const budget = Number(document.getElementById('actBudget').value || 0).toLocaleString();
+      document.getElementById('prevBudget').textContent = 'ETB ' + budget;
+      document.getElementById('prevDates').textContent =
+        document.getElementById('actStart').value + ' to ' + document.getElementById('actEnd').value;
+      document.getElementById('prevOwner').textContent = document.getElementById('actOwner').value;
+    }
+
+    function publishActivity() {
+      const name = document.getElementById('actName').value || 'New Activity';
+      const type = document.getElementById('actType').value;
+      const owner = document.getElementById('actOwner').value || 'Abel A.';
+      const budget = Number(document.getElementById('actBudget').value || 0).toLocaleString();
+      const tbody = document.querySelector('#trackTable tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(name)}</strong></td>
+        <td>${escapeHtml(type)}</td>
+        <td>${escapeHtml(owner)}</td>
+        <td><span class="badge b-blue">In progress</span></td>
+        <td>01–20 Dec</td>
+        <td>0</td>
+        <td>ETB ${budget}</td>
+      `;
+      tbody.prepend(tr);
+      showToast('Activity "' + name + '" published to Track.');
+      navigate('track');
+    }
+
+    function openAddLeadModal() {
+      document.getElementById('addLeadCard').style.display = 'block';
+    }
+
+    function saveLead() {
+      const name = document.getElementById('leadName').value.trim();
+      const phone = document.getElementById('leadPhone').value.trim();
+      const city = document.getElementById('leadCity').value.trim();
+      const vehicle = document.getElementById('leadVehicle').value.trim();
+      if (!name || !phone) {
+        showToast('Please enter both name and phone.');
+        return;
+      }
+      const tbody = document.querySelector('#crmTable tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(name)}</strong></td>
+        <td>${escapeHtml(phone)}</td>
+        <td>${escapeHtml(city || 'Addis Ababa')}</td>
+        <td>${escapeHtml(vehicle || 'Foton FSR')}</td>
+        <td>APEX Connect</td>
+        <td><span class="badge b-blue">Prospect</span></td>
+        <td>ETB 1.5M</td>
+      `;
+      tbody.prepend(tr);
+      document.getElementById('addLeadCard').style.display = 'none';
+      showToast('Lead "' + name + '" saved to Customer DB.');
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('profName').value.trim() || 'Abel A.';
+      document.getElementById('sidebarName').textContent = name;
+      const initials = name.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AA';
+      document.getElementById('sidebarAvatar').textContent = initials;
+      showToast('Profile saved and updated across team & exports.');
+    }
+
+    document.getElementById('globalSearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('table tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
